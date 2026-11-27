@@ -29,12 +29,9 @@ for nr in range(3):
     r[:]=W[:]-y[:]; p[:]=r[:]; a=np.dot(r,r); be[0]=0.
     plt.grid(True); plt.plot(x,W-w); plt.xlabel('X'); plt.ylabel('W-w'); plt.show()
 
-    tol = 1.e-12
-    if nr>0:
-        tol = max(tol, 1.5*np.linalg.norm(W-w))
     k = 0
     for iteration in range(1,M+1):
-        if a<=tol**2: break
+        if np.sqrt(a)<=1.e-12: break
         z[:]=p[:]
         z[0]=z[N]=0.
         for j in range(1,J+1):
@@ -42,6 +39,7 @@ for nr in range(3):
             for ii in range(1,N+1): i=N-ii; z[i]=al[i]*z[i+1]+be[i]
         alp=a/np.dot(z,p); v[:]=v[:]+alp*p[:]; r[:]=r[:]-alp*z[:]; a1=a; a=np.dot(r,r)                                         # CGM
         k = iteration
+        if nr>0: break
         p[:]=r[:]+a*p[:]/a1
     print (N,J,M,k,l,ga); plt.grid(True); plt.plot(x,f,x,v)                                                                   # x,v,
     plt.legend(['f','v'],loc='upper left'); plt.xlabel('X'); plt.ylabel('Y'); plt.show()
