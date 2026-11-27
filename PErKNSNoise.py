@@ -10,34 +10,42 @@ for nr in range(3):
     for i in range(1,N): al[i]=1./(e-al[i-1])
     for i in range(0,N+1): x[i]=i*h; f[i]=u(x[i],0.); y[i]=f[i]; w[i]=u(x[i],T)                                             # u(x,0), u(x,T)
     for j in range(1,J+1):                                                                                                  # Direct problem
-        t=t+tau; be[0]=u(0.,t); y[N]=u(l,t)
+        t=t+tau; be[0]=u(0.,t)
         for i in range(1,N): be[i]=al[i]*(R*y[i]+be[i-1]+y[i+1]-2.*y[i]+y[i-1])
+        y[N]=u(l,t)
         for ii in range(1,N+1): i=N-ii; y[i]=al[i]*y[i+1]+be[i]
     if nr==0: plt.grid(True); plt.plot(x,w-y); plt.xlabel('X'); plt.ylabel('w-y'); plt.show()
     for i in range(0,N+1): w[i]=y[i]; v[i]=f[N]+(f[0]-f[N])*(l-x[i])/l; y[i]=v[i]
     plt.grid(True); plt.plot(x,f,x,w,x,v); plt.legend(['f','w','v'],loc='upper left'); plt.xlabel('X'); plt.show(); t=0.
 
     for j in range(1,J+1):                                                                                                  # 1-st iteration
-        t=t+tau; be[0]=u(0.,t); y[N]=u(l,t)
+        t=t+tau; be[0]=u(0.,t)
         for i in range(1,N): be[i]=al[i]*(R*y[i]+be[i-1]+y[i+1]-2.*y[i]+y[i-1])
+        y[N]=u(l,t)
         for ii in range(1,N+1): i=N-ii; y[i]=al[i]*y[i+1]+be[i]
     if nr==0: W[:]=w[:]
     if nr==1: W=w+ga*np.random.uniform(-.5,.5,size=N+1); W[0]=w[0]; W[N]=w[N]                       	                # Shum  uniform
-    if nr==2: W=savgol_filter(W,31,15); W[0]=w[0]; W[N]=w[N]                                                                 # Smoothing SGol
-    r[:]=W[:]-y[:]; p[:]=r[:]; a=np.dot(r,r); be[0]=0.; z[N]=0.
-    plt.grid(True); plt.plot(x,W-w); plt.xlabel('X'); plt.ylabel('w-y'); plt.show()
+    if nr==2: W=savgol_filter(W,31,3); W[0]=w[0]; W[N]=w[N]                                                                  # Smoothing SGol
+    r[:]=W[:]-y[:]; p[:]=r[:]; a=np.dot(r,r); be[0]=0.
+    plt.grid(True); plt.plot(x,W-w); plt.xlabel('X'); plt.ylabel('W-w'); plt.show()
 
-    for k in range(1,131):
+    tol = 1.e-12
+    if nr>0:
+        # The reference w is known in this experiment, so W-w gives the data error.
+        tol = max(tol, 1.5*np.linalg.norm(W-w))
+    k = 0
+    for iteration in range(1,M+1):
+        if a<=tol**2: break
         z[:]=p[:]
+        z[0]=z[N]=0.
         for j in range(1,J+1):
-            for i in range(1,N): be[i]=al[i]*(R*z[i]+be[i-1]+z[i+1]-2.*z[i]+z[i-1]) 
+            for i in range(1,N): be[i]=al[i]*(R*z[i]+be[i-1]+z[i+1]-2.*z[i]+z[i-1])
             for ii in range(1,N+1): i=N-ii; z[i]=al[i]*z[i+1]+be[i]
-        alp=a/np.dot(z,p); v[:]=v[:]+alp*p[:]; r[:]=r[:]-alp*z[:]; a1=a; a=np.dot(r,r)                                                                                             # CGM
-        if (a>a1 and nr==0) or np.sqrt(a)<1.e-12: break 
-        elif (nr>0 and k>6) or (np.sqrt(a)<1.e-14): break
+        denominator = np.dot(z,p)
+        if denominator<=0.: break
+        alp=a/denominator; v[:]=v[:]+alp*p[:]; r[:]=r[:]-alp*z[:]; a1=a; a=np.dot(r,r)                                         # CGM
+        k = iteration
         p[:]=r[:]+a*p[:]/a1
-        # if (nr>0 and k>6) or (np.sqrt(a)<1.e-14): break
-        # p[:]=r[:]+a*p[:]/a1
     print (N,J,M,k,l,ga); plt.grid(True); plt.plot(x,f,x,v)                                                                   # x,v,
-    plt.legend(['f','v','W'],loc='upper left'); plt.xlabel('X'); plt.ylabel('Y'); plt.show()
+    plt.legend(['f','v'],loc='upper left'); plt.xlabel('X'); plt.ylabel('Y'); plt.show()
     plt.grid(True); plt.plot(x,f-v); plt.legend(['f-v'],loc='upper left'); plt.xlabel('X'); plt.ylabel('f-v'); plt.show()
