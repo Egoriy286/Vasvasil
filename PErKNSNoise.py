@@ -38,9 +38,7 @@ for nr in range(3):
         for j in range(1,J+1):
             for i in range(1,N): be[i]=al[i]*(R*z[i]+be[i-1]+z[i+1]-2.*z[i]+z[i-1])
             for ii in range(1,N+1): i=N-ii; z[i]=al[i]*z[i+1]+be[i]
-        denominator = np.dot(z,p)
-        if denominator<=0.: break
-        alp=a/denominator; v[:]=v[:]+alp*p[:]; r[:]=r[:]-alp*z[:]; a1=a; a=np.dot(r,r)                                         # CGM
+        alp=a/np.dot(z,p); v[:]=v[:]+alp*p[:]; r[:]=r[:]-alp*z[:]; a1=a; a=np.dot(r,r)                                         # CGM
         k = iteration
         if nr>0: break
         p[:]=r[:]+a*p[:]/a1
