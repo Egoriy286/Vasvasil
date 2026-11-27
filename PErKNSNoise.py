@@ -30,9 +30,6 @@ for nr in range(3):
     plt.grid(True); plt.plot(x,W-w); plt.xlabel('X'); plt.ylabel('W-w'); plt.show()
 
     tol = 1.e-12
-    if nr>0:
-        # The reference w is known in this experiment, so W-w gives the data error.
-        tol = max(tol, 1.5*np.linalg.norm(W-w))
     k = 0
     for iteration in range(1,M+1):
         if a<=tol**2: break
@@ -45,6 +42,7 @@ for nr in range(3):
         if denominator<=0.: break
         alp=a/denominator; v[:]=v[:]+alp*p[:]; r[:]=r[:]-alp*z[:]; a1=a; a=np.dot(r,r)                                         # CGM
         k = iteration
+        if nr>0: break
         p[:]=r[:]+a*p[:]/a1
     print (N,J,M,k,l,ga); plt.grid(True); plt.plot(x,f,x,v)                                                                   # x,v,
     plt.legend(['f','v'],loc='upper left'); plt.xlabel('X'); plt.ylabel('Y'); plt.show()
