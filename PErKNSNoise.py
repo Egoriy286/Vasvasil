@@ -1,6 +1,6 @@
 import numpy as np; import matplotlib.pyplot as plt; from scipy.signal import savgol_filter                         # Retro PE. K-N. Noise. SubGol
 def u(x,t): return np.exp(-(x-psi)**2/(1.+4.*t))/np.sqrt(1.+4.*t)
-N=200; J=200; M=100; T=1.; tau=T/J; l=5.; ga=.001; psi=.4*l; h=l/N; R=2.*h*h/tau; e=R+2.
+N=200; J=200; M=100; T=1.; tau=T/J; l=5.; ga=.0001; psi=.4*l; h=l/N; R=2.*h*h/tau; e=R+2.
 x=np.zeros(N+1,'float'); y=np.zeros(N+1,'float'); w=np.zeros(N+1,'float'); v=np.zeros(N+1,'float')
 r=np.zeros(N+1,'float'); p=np.zeros(N+1,'float'); z=np.zeros(N+1,'float'); f=np.zeros(N+1,'float')
 W=np.zeros(N+1,'float'); al=np.zeros(N,'float');  be=np.zeros(N,'float')
@@ -30,6 +30,8 @@ for nr in range(3):
     plt.grid(True); plt.plot(x,W-w); plt.xlabel('X'); plt.ylabel('W-w'); plt.show()
 
     tol = 1.e-12
+    if nr>0:
+        tol = max(tol, 1.5*np.linalg.norm(W-w))
     k = 0
     for iteration in range(1,M+1):
         if a<=tol**2: break
@@ -40,7 +42,6 @@ for nr in range(3):
             for ii in range(1,N+1): i=N-ii; z[i]=al[i]*z[i+1]+be[i]
         alp=a/np.dot(z,p); v[:]=v[:]+alp*p[:]; r[:]=r[:]-alp*z[:]; a1=a; a=np.dot(r,r)                                         # CGM
         k = iteration
-        if nr>0: break
         p[:]=r[:]+a*p[:]/a1
     print (N,J,M,k,l,ga); plt.grid(True); plt.plot(x,f,x,v)                                                                   # x,v,
     plt.legend(['f','v'],loc='upper left'); plt.xlabel('X'); plt.ylabel('Y'); plt.show()
