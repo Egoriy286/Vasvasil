@@ -1,0 +1,7 @@
+\babel@toc {russian}{}\relax 
+\beamer@sectionintoc {1}{Введение}{3}{0}{1}
+\beamer@sectionintoc {2}{Постановка задачи}{4}{0}{2}
+\beamer@sectionintoc {3}{Разностная схема и метод решения}{5}{0}{3}
+\beamer@sectionintoc {4}{Численный эксперимент}{8}{0}{4}
+\beamer@sectionintoc {5}{Проверка устойчивости}{11}{0}{5}
+\beamer@sectionintoc {6}{Заключение}{14}{0}{6}

@@ -1,0 +1,288 @@
+% !TeX program = pdflatex
+\documentclass[aspectratio=43]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T2A]{fontenc}
+\usepackage[english,russian]{babel}
+\usepackage{ragged2e,amsmath,amssymb,graphicx,booktabs,tcolorbox}
+\graphicspath{{figures/}{../paper/figures/}}
+\definecolor{svfuDark}{RGB}{10,40,90}
+\definecolor{svfuAccent}{RGB}{0,130,200}
+\definecolor{svfuLight}{RGB}{230,240,255}
+\definecolor{svfuGreen}{RGB}{0,150,100}
+\definecolor{svfuOrange}{RGB}{220,100,20}
+\usetheme{default}
+\usecolortheme{default}
+\setbeamercolor{frametitle}{bg=svfuDark,fg=white}
+\setbeamercolor{normal text}{fg=black}
+\setbeamercolor{structure}{fg=svfuDark}
+\setbeamercolor{block title}{bg=svfuDark!90,fg=white}
+\setbeamercolor{block body}{bg=svfuLight}
+\setbeamercolor{alerted text}{fg=svfuOrange}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{normal text}{size=\small}
+\setbeamerfont{itemize/enumerate body}{size=\small}
+\setbeamerfont{block body}{size=\small}
+\setbeamerfont{block title}{size=\small,series=\bfseries}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{sections/subsections in toc}[ball]
+\setbeamertemplate{itemize items}[ball]
+\setbeamercolor{footline left}{bg=svfuDark,fg=white}
+\setbeamercolor{footline right}{bg=svfuDark!85,fg=white}
+\setbeamertemplate{navigation symbols}[default]
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{%
+    \begin{beamercolorbox}[wd=.6\paperwidth,ht=2.5ex,dp=1.5ex,left,sep=0pt]{footline left}
+      \hspace{6ex}{}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.4\paperwidth,ht=2.5ex,dp=1.5ex,right,sep=0pt]{footline right}
+      \raggedleft\insertframenumber\,/\,\inserttotalframenumber\hspace{8ex}
+    \end{beamercolorbox}%
+  }%
+}
+\setbeamertemplate{frametitle}{%
+  \vspace*{-1pt}%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3.2ex,dp=1.2ex,leftskip=10pt,rightskip=0pt,sep=0pt]{frametitle}
+  \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}%
+}
+\newcommand{\highlight}[1]{\textcolor{svfuAccent}{\textbf{#1}}}
+\AtBeginDocument{\small}
+\title{Восстановление начальной температуры по зашумлённым конечным данным}
+\author{Монастырев Егорий Егорьевич}
+\date{Якутск, 2026}
+\begin{document}
+\begin{frame}[plain]
+\vspace*{.5cm}
+\begin{center}
+\begin{tcolorbox}[colback=svfuDark,colframe=svfuDark,width=.82\paperwidth,height=2cm,
+arc=1mm,halign=center,valign=center,boxrule=0pt,before=\relax,after=\relax]
+{\normalsize\color{white}\bfseries Восстановление начальной температуры\\[2pt] по зашумлённым конечным данным}
+\end{tcolorbox}
+\end{center}
+\vfill
+\centering
+{\normalsize\insertauthor}\\
+{\normalsize студент группы М-ВТ-25 ИМИ СВФУ}
+\vfill
+{\normalsize\insertdate}
+\vfill
+\end{frame}
+
+\begin{frame}{План}
+\tableofcontents
+\end{frame}
+
+\section{Введение}
+\begin{frame}{1. Введение}
+В момент $T$ измерена температура стержня. Требуется определить, где находилась нагретая область в начальный момент и какова была её максимальная температура.
+\medskip
+
+За время $T$ амплитуда каждой синусной моды с номером $m$ при однородных граничных условиях уменьшается в
+\[
+ \exp\!\left[(m\pi/l)^2T\right]\quad\text{раз}.
+\]
+При $l=5$ и $T=1$ от первой моды остаётся около $67\,\%$ амплитуды, от пятой всего $0{,}0052\,\%$.
+
+\begin{block}{Цель работы}
+Сравнить способы фильтрации конечных данных и установить, при каких условиях восстановление теряет точность.
+\end{block}
+\end{frame}
+
+\section{Постановка задачи}
+\begin{frame}{2. Постановка задачи}
+Рассматривается одномерное уравнение теплопроводности
+\[
+ \frac{\partial u}{\partial t}=\frac{\partial^2u}{\partial x^2},
+ \qquad 0<x<l,\quad 0<t\leq T.
+\]
+Температуры на концах стержня известны на всём интервале наблюдения
+\[
+ u(0,t)=g_0(t),\qquad u(l,t)=g_l(t).
+\]
+Во внутренних узлах в конечный момент заданы измерения
+\[
+ Y_i=u(x_i,T)+\eta_i,\qquad i=1,\ldots,N-1,
+\]
+где $\eta_i$ обозначает погрешность измерения.
+
+\begin{block}{Обратная задача}
+По $Y_i$, $g_0(t)$ и $g_l(t)$ определить функцию $f(x)=u(x,0)$.
+\end{block}
+\end{frame}
+
+\section{Разностная схема и метод решения}
+\begin{frame}{3. Разностная схема Кранка--Николсон}
+Введём сетку $x_i=ih$, $t_j=j\tau$, где $h=l/N$, $\tau=T/J$.
+Пусть $y_i$ и $\check y_i$ обозначают температуру на новом и предыдущем временных слоях.
+\[
+ \frac{y_i-\check y_i}{\tau}=
+ \frac{y_{i-1}-2y_i+y_{i+1}}{2h^2}+
+ \frac{\check y_{i-1}-2\check y_i+\check y_{i+1}}{2h^2}.
+\]
+На каждом слое трёхдиагональную систему решаем прогонкой. Через $F_h(v)$ обозначим конечную температуру при начальном профиле $v$.
+\medskip
+
+Начальное приближение линейно соединяет значения на концах
+\[
+ v_i^0=(1-x_i/l)g_0(0)+(x_i/l)g_l(0).
+\]
+Для поправки $p$ с нулевыми значениями на концах получаем
+\[
+ A_hp=W-F_h(v^0),\qquad v=v^0+p,
+\]
+где $W$ обозначает данные после обработки, а $A_h$ задаёт прямую задачу с однородными граничными условиями.
+\end{frame}
+
+\begin{frame}{Метод сопряжённых градиентов}
+Задаём $r_0=W-F_h(v^0)$, $p_0=r_0$. На внутренних узлах выполняем итерации
+\[
+\begin{aligned}
+ z_k&=A_hp_k,& \alpha_k&=\frac{(r_k,r_k)}{(p_k,z_k)},\\[3pt]
+ v^{k+1}&=v^k+\alpha_kp_k,& r_{k+1}&=r_k-\alpha_kz_k,\\[3pt]
+ \beta_k&=\frac{(r_{k+1},r_{k+1})}{(r_k,r_k)},&
+ p_{k+1}&=r_{k+1}+\beta_kp_k .
+\end{aligned}
+\]
+\begin{block}{Принцип невязки}
+Останавливаемся при первом выполнении условия
+\[
+ \|r_k\|_2\leq\max\{10^{-12},\,b\|W-w\|_2\},\qquad b=1{,}5.
+\]
+Если за 100 итераций порог не достигнут, фиксируем срыв.
+\end{block}
+Чистый профиль $w=F_h(f_*)$ известен только в модельном опыте.
+\end{frame}
+
+\begin{frame}{Предварительная обработка данных}
+\highlight{Фильтр Савицкого--Голея (SG).} В окне из 31 узла методом наименьших квадратов строим полином третьей степени. В каждом узле берём значение этого полинома.
+\bigskip
+
+\highlight{Спектральная отсечка (DST).} Разложим $Y-F_h(v^0)$ в ортонормированном синусном базисе
+\[
+ c_m=\sqrt{\frac{2}{N}}\sum_{i=1}^{N-1}
+ \bigl(Y_i-F_h(v^0)_i\bigr)\sin\frac{\pi mi}{N}.
+\]
+При первом $|c_m|<3\sigma$ отбрасываем эту и все последующие моды. Здесь $\sigma$ обозначает стандартное отклонение шума. После обратного преобразования прибавляем $F_h(v^0)$.
+\bigskip
+
+В обоих случаях возвращаем точные значения температуры на концах стержня.
+\end{frame}
+
+\section{Численный эксперимент}
+\begin{frame}{4. Численный эксперимент}
+Для проверки используем точное решение при $l=5$, $T=1$
+\[
+ u_*(x,t)=\frac{1}{\sqrt{1+4t}}\exp\!\left(-\frac{(x-2)^2}{1+4t}\right),
+ \quad f_*(x)=e^{-(x-2)^2}.
+\]
+Граничные условия задаём по $u_*$. На сетке $N=J=200$ добавляем к $w$ равномерный шум на $[-\gamma/2,\gamma/2]$, где $\gamma=10^{-3}$. Для всех фильтров используем одни и те же 30 реализаций.
+\[
+ \delta_2=100\,\frac{\|v-f_*\|_2}{\|f_*\|_2}\,\%.
+\]
+\begin{block}{Проверка реализации}
+Максимальная ошибка прямого расчёта равна $1{,}14\cdot10^{-5}$. Прогонка и независимое решение ленточной системы совпали с точностью до $10^{-12}$. Без шума за 13 итераций получено $\delta_2=0{,}23\,\%$.
+\end{block}
+\end{frame}
+
+\begin{frame}{Восстановление начальной температуры}
+\centering
+\includegraphics[width=\linewidth]{profiles.pdf}
+\par\smallskip
+Рис. 1. Восстановленный профиль и ошибка при $\gamma=10^{-3}$ для реализации 42.
+\bigskip
+
+\justifying
+Без фильтра после трёх итераций максимум вблизи $x=2$ занижен. В этой реализации ошибка составила $18{,}83\,\%$ без фильтра, $8{,}27\,\%$ после SG и $2{,}65\,\%$ после спектральной отсечки.
+\end{frame}
+
+\begin{frame}{Сравнение фильтров}
+\centering
+Ошибки восстановления по 30 реализациям шума, \%
+\medskip
+
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Метод & Среднее & Ст. откл. & Максимум\\
+\midrule
+Отсечка DST & 4,04 & 3,05 & 19,29\\
+Калман с RTS & 9,59 & 2,46 & 19,27\\
+SG $(31,3)$ & 10,43 & 2,29 & 19,27\\
+Взвешенный SG & 12,66 & 2,38 & 19,27\\
+Кубический сплайн & 13,02 & 2,16 & 19,27\\
+Модифицированный sinc & 14,99 & 2,46 & 19,45\\
+Фильтр Калмана & 18,62 & 0,22 & 19,27\\
+Без фильтра & 18,77 & 0,22 & 19,39\\
+Метод Уиттекера & 20,46 & 3,68 & 31,08\\
+SG $(31,15)$, SVD & 21,08 & 5,48 & 35,67\\
+\bottomrule
+\end{tabular}
+\bigskip
+
+\justifying
+При спектральной отсечке средняя ошибка минимальна. В худшем опыте ошибка близка к результату без фильтра.
+\end{frame}
+
+\section{Проверка устойчивости}
+\begin{frame}{5. Влияние уровня шума}
+\centering
+\includegraphics[width=\linewidth]{noise.pdf}
+\par\smallskip
+Рис. 2. Средняя ошибка при двух законах шума с одинаковым стандартным отклонением $\sigma=\gamma/\sqrt{12}$.
+\bigskip
+
+\justifying
+При $\gamma=10^{-4}$ результаты SG и DST близки. При $\gamma=10^{-2}$ и равномерном шуме средняя ошибка SG равна $19{,}37\,\%$, а у DST она достигает $20{,}16\,\%$.
+\end{frame}
+
+\begin{frame}{Шаг по времени и порог остановки}
+\centering
+Фильтр SG $(31,3)$ при $N=200$, $\gamma=10^{-3}$ и $b=1{,}5$
+\medskip
+
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$J$ & Медиана, \% & Максимум, \% & Срывы\\
+\midrule
+50 & 10,67 & $1{,}68\cdot 10^5$ & 2 из 30\\
+100 & 10,46 & 19,28 & 0 из 30\\
+200 & 10,45 & 19,27 & 0 из 30\\
+400 & 10,45 & 19,27 & 0 из 30\\
+\bottomrule
+\end{tabular}
+\bigskip
+
+\justifying
+При $J=50$ в двух опытах ошибка превысила $10^5\,\%$. В обоих случаях после 100 итераций невязка осталась выше порога.
+\begin{block}{Чувствительность к множителю $b$}
+При $J=200$ без фильтра уменьшение $b$ с $1{,}5$ до $1{,}1$ привело к срыву в 27 опытах из 30. Более строгий порог заставляет продолжать итерации, усиливая шум.
+\end{block}
+\end{frame}
+
+\begin{frame}{Зависимость отсечки от спектра профиля}
+Удалим вторую моду $e_2$ из поправки $f_*-v^0$ и повторим расчёты для $\widetilde f=f_*-(f_*-v^0,e_2)e_2$.
+\medskip
+
+\includegraphics[width=\linewidth]{gap.pdf}
+\par\smallskip
+\centerline{Рис. 3. Ошибки упорядочены для каждого метода отдельно.}
+\bigskip
+
+Отсечка удаляет все моды начиная со второй. Ошибка DST в среднем растёт с $4{,}04$ до $34{,}69\,\%$, у SG с $10{,}43$ до $11{,}39\,\%$.
+\end{frame}
+
+\section{Заключение}
+\begin{frame}{6. Заключение}
+\begin{enumerate}
+\setlength\itemsep{10pt}
+\item При $N=J=200$ и $\gamma=10^{-3}$ кубический фильтр Савицкого--Голея снизил среднюю ошибку восстановления с $18{,}77$ до $10{,}43\,\%$.
+\item На гауссовом профиле спектральная отсечка дала $4{,}04\,\%$. Если вторая мода отсутствует, этот способ теряет информацию о более высоких частотах.
+\item Для оценки устойчивости вместе с медианой следует приводить максимальную ошибку и число срывов.
+\item Порог остановки зависит от погрешности обработанных данных. Для реальных измерений необходима независимая оценка этой погрешности.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[plain,noframenumbering]
+\centering
+{\LARGE\bfseries\color{svfuDark} Спасибо за внимание!}
+\end{frame}
+\end{document}

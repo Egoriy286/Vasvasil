@@ -89,7 +89,7 @@ def sine_cutoff(y):
     c=dst((y-base)[1:-1],type=1,norm='ortho'); below=np.flatnonzero(np.abs(c)<3*np.sqrt(var))
     rank=int(below[0]) if len(below) else len(c); c[rank:]=0
     z=base.copy(); z[1:-1]+=idst(c,type=1,norm='ortho'); return z
-methods={ 'No filter':lambda y:y.copy(), 'SG original':lambda y:savgol_filter(y,31,15), 'SG stable':lambda y:SG15@y, 'SG cubic':lambda y:savgol_filter(y,31,3), 'Weighted SG':lambda y:SGW@y, 'Kalman':kalman, 'Kalman RTS':lambda y:kalman(y,True), 'Gaussian':lambda y:gaussian_filter1d(y,3,mode='nearest'), 'Modified sinc':ms, 'Whittaker':wh, 'DCT':lambda y:spectral(y,True), 'DST sine':spectral, 'Spline':lambda y:make_smoothing_spline(x,y,lam=None)(x), 'DST cutoff':sine_cutoff}
+methods={ 'No filter':lambda y:y.copy(), 'SG original':lambda y:savgol_filter(y,31,15), 'SG stable':lambda y:SG15@y, 'SG cubic':lambda y:savgol_filter(y,31,3), 'Weighted SG':lambda y:SGW@y, 'Kalman':kalman, 'Kalman RTS':lambda y:kalman(y,True), 'Modified sinc':ms, 'Whittaker':wh, 'DST sine':spectral, 'Spline':lambda y:make_smoothing_spline(x,y,lam=None)(x), 'DST cutoff':sine_cutoff}
 params=['—','31,15; SciPy','31,15; scaled SVD','31,3','31,3; cosine weights','q=1e-11; R=omega²/12','same + RTS','sigma=3 samples','window=61; n=4; alpha=4','lambda=1000; d=2','lambda=1000; d=2; detrend','lambda=1000; d=2; detrend','cubic; GCV','subtract base; contiguous modes > 3 noise SD']
 def metrics(z,v): return [np.linalg.norm(z-w)/np.linalg.norm(w),np.linalg.norm(v-f)/np.linalg.norm(f),np.max(np.abs(v-f))]
 def experiment():
@@ -104,7 +104,7 @@ def experiment():
         for name,method in methods.items():
             z=method(y); z[[0,-1]]=y[[0,-1]]; v,history=recover(z)
             data[name].append(metrics(z,v)); v4,_=recover(z,4); four[name].append(metrics(z,v4))
-            if seed==42: example[name]=(z,v4,history)
+            if seed==44: example[name]=(z,v4,history)
     rows=[]
     for (name,values),par in zip(data.items(),params):
         a=np.array(values); m=a.mean(0); sd=a.std(0,ddof=1)
