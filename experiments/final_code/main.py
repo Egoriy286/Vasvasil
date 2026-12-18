@@ -84,7 +84,7 @@ def A(p):
 
 
 def recover(data, noisy=True, max_iters=M, *, operator=A, baseline=base,
-            reference=w, truth=f, factor=DISCREPANCY_FACTOR):
+            reference=w, truth=f, factor=DISCREPANCY_FACTOR, initial=v0):
     """CG with the corrected stopping criterion; endpoints stay fixed.
 
     For this synthetic experiment w is available, so the discrepancy level
@@ -92,7 +92,7 @@ def recover(data, noisy=True, max_iters=M, *, operator=A, baseline=base,
     second code. For real data replace ||data-w|| by an estimated noise norm.
     """
     eps = max(EPS_MIN, factor*np.linalg.norm(data-reference)) if noisy else EPS_MIN
-    v = v0.copy()
+    v = initial.copy()
     r = data[1:-1] - baseline[1:-1]
     p = r.copy()
     a = r @ r
